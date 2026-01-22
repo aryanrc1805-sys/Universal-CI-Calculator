@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compound Interest Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .calculator-type-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .type-btn {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #666;
+        }
+
+        .type-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .type-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .frequency-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .freq-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .freq-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .freq-option label {
+            cursor: pointer;
+            color: #333;
+            font-weight: 500;
+            margin: 0;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #c33;
+            animation: shake 0.4s ease-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .result-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+            display: none;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .result-unit {
+            color: #999;
+            font-size: 13px;
+            margin-top: 3px;
+        }
+
+        .result-verification {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #666;
+            border-left: 3px solid #4caf50;
+        }
+
+        .verification-title {
+            font-weight: 600;
+            color: #4caf50;
+            margin-bottom: 5px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #1976d2;
+            line-height: 1.6;
+        }
+
+        .formula {
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            margin-top: 8px;
+            background: white;
+            padding: 8px 10px;
+            border-radius: 5px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #999;
+            font-size: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .calculator-type-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .frequency-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .result-value {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="icon">💰</div>
+            <h1>Compound Interest</h1>
+            <p>Calculate interest, principal, rate, or time</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="calculator-type-buttons">
+            <button class="type-btn active" onclick="switchCalculator('interest')">📊 Interest</button>
+            <button class="type-btn" onclick="switchCalculator('principal')">📌 Principal</button>
+            <button class="type-btn" onclick="switchCalculator('rate')">📈 Rate</button>
+            <button class="type-btn" onclick="switchCalculator('time')">⏱️ Time</button>
+        </div>
+
+        <!-- Calculate Compound Interest -->
+        <div id="section-interest">
+            <div class="input-group">
+                <label>Compounding Frequency</label>
+                <div class="frequency-selector">
+                    <div class="freq-option">
+                        <input type="radio" id="freq-annual" name="frequency" value="1" checked>
+                        <label for="freq-annual">Annually</label>
+                    </div>
+                    <div class="freq-option">
+                        <input type="radio" id="freq-half" name="frequency" value="2">
+                        <label for="freq-half">Half Yearly</label>
+                    </div>
+                    <div class="freq-option">
+                        <input type="radio" id="freq-quarterly" name="frequency" value="3">
+                        <label for="freq-quarterly">Quarterly</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="principal">Principal (Rs.)</label>
+                <input type="number" id="principal" placeholder="Enter principal amount" min="0" step="0.01">
+            </div>
+
+            <div class="input-group">
+                <label for="rate">Rate of Interest (%)</label>
+                <input type="number" id="rate" placeholder="Enter rate of interest" min="0" step="0.01">
+            </div>
+
+            <div class="input-group">
+                <label for="time">Time Period (Years)</label>
+                <input type="number" id="time" placeholder="Enter time period" min="0" step="0.01">
+            </div>
+
+            <div class="button-group">
+                <button class="btn-calculate" onclick="calculateInterest()">Calculate Interest</button>
+                <button class="btn-reset" onclick="resetAll()">Clear</button>
+            </div>
+        </div>
+
+        <!-- Calculate Principal -->
+        <div id="section-principal" class="hidden">
+            <div class="input-group">
+                <label for="rate-p">Rate of Interest (%)</label>
+                <input type="number" id="rate-p" placeholder="Enter rate of interest" min="0" step="0.01">
+            </div>
+
+            <div class="input-group">
+                <label for="time-p">Time Period (Years)</label>
+                <input type="number" id="time-p" placeholder="Enter time period" min="0" step="0.01">
+            </div>
+
+            <div class="input-group">
+                <label for="ca-p">Total Amount (Rs.)</label>
+                <input type="number" id="ca-p" placeholder="Enter total compound amount" min="0" step="0.01">
+            </div>
+
+            <div class="button-group">
+                <button class="btn-calculate" onclick="calculatePrincipal()">Calculate Principal</button>
+                <button class="btn-reset" onclick="resetAll()">Clear</button>
+            </div>
+        </div>
+
+        <!-- Calculate Rate -->
+        <div id="section-rate" class="hidden">
+            <div class="input-group">
+                <label for="principal-r">Principal (Rs.)</label>
+                <input type="number" id="principal-r" placeholder="Enter principal amount" min="0" step="0.01">
+            </div>
+
+            <div class="input-group">
+                <label for="time-r">Time Period (Years)</label>
+                <input type="number" id="time-r" placeholder="Enter time period" min="0" step="0.01">
+            </div>
+
+            <div class="input-group">
+                <label for="ca-r">Total Amount (Rs.)</label>
+                <input type="number" id="ca-r" placeholder="Enter total compound amount" min="0" step="0.01">
+            </div>
+
+            <div class="button-group">
+                <button class="btn-calculate" onclick="calculateRate()">Calculate Rate</button>
+                <button class="btn-reset" onclick="resetAll()">Clear</button>
+            </div>
+        </div>
+
+        <!-- Calculate Time -->
+        <div id="section-time" class="hidden">
+            <div class="input-group">
+                <label for="principal-t">Principal (Rs.)</label>
+                <input type="number" id="principal-t" placeholder="Enter principal amount" min="0" step="0.01">
+            </div>
+
+            <div class="input-group">
+                <label for="rate-t">Rate of Interest (%)</label>
+                <input type="number" id="rate-t" placeholder="Enter rate of interest" min="0" step="0.01">
+            </div>
+
+            <div class="input-group">
+                <label for="ca-t">Total Amount (Rs.)</label>
+                <input type="number" id="ca-t" placeholder="Enter total compound amount" min="0" step="0.01">
+            </div>
+
+            <div class="button-group">
+                <button class="btn-calculate" onclick="calculateTime()">Calculate Time</button>
+                <button class="btn-reset" onclick="resetAll()">Clear</button>
+            </div>
+        </div>
+
+        <div class="result-container" id="resultContainer"></div>
+
+        <div class="info-box hidden" id="infoBox"></div>
+
+        <div class="footer">
+            <p>✨ Compound Interest Calculator v1.0</p>
+        </div>
+    </div>
+
+    <script>
+        let currentCalculator = 'interest';
+
+        function switchCalculator(type) {
+            currentCalculator = type;
+            
+            // Hide all sections
+            document.getElementById('section-interest').classList.add('hidden');
+            document.getElementById('section-principal').classList.add('hidden');
+            document.getElementById('section-rate').classList.add('hidden');
+            document.getElementById('section-time').classList.add('hidden');
+
+            // Show selected section
+            document.getElementById('section-' + type).classList.remove('hidden');
+
+            // Update button states
+            document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Clear results
+            resetAll();
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('errorMessage');
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+            document.getElementById('resultContainer').classList.remove('show');
+            document.getElementById('infoBox').classList.add('hidden');
+        }
+
+        function showResult(html, formula = null) {
+            document.getElementById('errorMessage').classList.remove('show');
+            document.getElementById('resultContainer').innerHTML = html;
+            document.getElementById('resultContainer').classList.add('show');
+
+            if (formula) {
+                document.getElementById('infoBox').innerHTML = formula;
+                document.getElementById('infoBox').classList.remove('hidden');
+            }
+        }
+
+        function calculateInterest() {
+            const P = parseFloat(document.getElementById('principal').value);
+            const R = parseFloat(document.getElementById('rate').value);
+            const T = parseFloat(document.getElementById('time').value);
+            const frequency = document.querySelector('input[name="frequency"]:checked').value;
+
+            if (!P || P <= 0) {
+                showError('Please enter a valid principal amount');
+                return;
+            }
+            if (!R || R < 0) {
+                showError('Please enter a valid rate of interest');
+                return;
+            }
+            if (!T || T <= 0) {
+                showError('Please enter a valid time period');
+                return;
+            }
+
+            let CA, freq_name;
+
+            if (frequency === '1') {
+                CA = P * Math.pow(1 + R / 100, T);
+                freq_name = 'Annually';
+            } else if (frequency === '2') {
+                CA = P * Math.pow(1 + (R / 2) / 100, T * 2);
+                freq_name = 'Half Yearly';
+            } else if (frequency === '3') {
+                CA = P * Math.pow(1 + (R / 4) / 100, T * 4);
+                freq_name = 'Quarterly';
+            }
+
+            const CI = CA - P;
+
+            const resultHTML = `
+                <div class="result-item">
+                    <div class="result-label">Compounding Frequency</div>
+                    <div class="result-value">${freq_name}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Principal Amount</div>
+                    <div class="result-value">Rs. ${P.toFixed(2)}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Rate of Interest</div>
+                    <div class="result-value">${R.toFixed(2)}%</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Time Period</div>
+                    <div class="result-value">${T.toFixed(2)} years</div>
+                </div>
+                <hr style="margin: 15px 0; border: none; border-top: 1px solid rgba(0,0,0,0.1);">
+                <div class="result-item">
+                    <div class="result-label">Total Amount (A)</div>
+                    <div class="result-value">Rs. ${CA.toFixed(2)}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Compound Interest (CI)</div>
+                    <div class="result-value">Rs. ${CI.toFixed(2)}</div>
+                    <div class="result-unit">Interest earned on your principal</div>
+                </div>
+            `;
+
+            const formula = `
+                <strong>📚 Formula Used:</strong>
+                <div class="formula">A = P × (1 + R/100)^T</div>
+                <div class="formula" style="margin-top: 8px;">CI = A - P</div>
+            `;
+
+            showResult(resultHTML, formula);
+        }
+
+        function calculatePrincipal() {
+            const R = parseFloat(document.getElementById('rate-p').value);
+            const T = parseFloat(document.getElementById('time-p').value);
+            const CA = parseFloat(document.getElementById('ca-p').value);
+
+            if (!R || R < 0) {
+                showError('Please enter a valid rate of interest');
+                return;
+            }
+            if (!T || T <= 0) {
+                showError('Please enter a valid time period');
+                return;
+            }
+            if (!CA || CA <= 0) {
+                showError('Please enter a valid total amount');
+                return;
+            }
+
+            const P = CA / Math.pow(1 + R / 100, T);
+            const verification = P * Math.pow(1 + R / 100, T);
+
+            const resultHTML = `
+                <div class="result-item">
+                    <div class="result-label">Principal Amount (P)</div>
+                    <div class="result-value">Rs. ${P.toFixed(2)}</div>
+                </div>
+                <div class="result-verification">
+                    <div class="verification-title">✓ Verification</div>
+                    Rs. ${P.toFixed(2)} × (1 + ${R.toFixed(2)}/100)^${T.toFixed(2)} = Rs. ${verification.toFixed(2)}
+                </div>
+            `;
+
+            const formula = `
+                <strong>📚 Formula Used:</strong>
+                <div class="formula">P = A ÷ (1 + R/100)^T</div>
+            `;
+
+            showResult(resultHTML, formula);
+        }
+
+        function calculateRate() {
+            const P = parseFloat(document.getElementById('principal-r').value);
+            const T = parseFloat(document.getElementById('time-r').value);
+            const CA = parseFloat(document.getElementById('ca-r').value);
+
+            if (!P || P <= 0) {
+                showError('Please enter a valid principal amount');
+                return;
+            }
+            if (!T || T <= 0) {
+                showError('Please enter a valid time period');
+                return;
+            }
+            if (!CA || CA <= 0) {
+                showError('Please enter a valid total amount');
+                return;
+            }
+
+            const R = 100 * (Math.pow(CA / P, 1 / T) - 1);
+            const verification = P * Math.pow(1 + R / 100, T);
+
+            const resultHTML = `
+                <div class="result-item">
+                    <div class="result-label">Rate of Interest (R)</div>
+                    <div class="result-value">${R.toFixed(2)}%</div>
+                </div>
+                <div class="result-verification">
+                    <div class="verification-title">✓ Verification</div>
+                    Rs. ${P.toFixed(2)} × (1 + ${R.toFixed(2)}/100)^${T.toFixed(2)} = Rs. ${verification.toFixed(2)}
+                </div>
+            `;
+
+            const formula = `
+                <strong>📚 Formula Used:</strong>
+                <div class="formula">R = 100 × [(A/P)^(1/T) - 1]</div>
+            `;
+
+            showResult(resultHTML, formula);
+        }
+
+        function calculateTime() {
+            const P = parseFloat(document.getElementById('principal-t').value);
+            const R = parseFloat(document.getElementById('rate-t').value);
+            const CA = parseFloat(document.getElementById('ca-t').value);
+
+            if (!P || P <= 0) {
+                showError('Please enter a valid principal amount');
+                return;
+            }
+            if (!R || R < 0) {
+                showError('Please enter a valid rate of interest');
+                return;
+            }
+            if (!CA || CA <= 0) {
+                showError('Please enter a valid total amount');
+                return;
+            }
+
+            const T = Math.log(CA / P) / Math.log(1 + R / 100);
+            const verification = P * Math.pow(1 + R / 100, T);
+
+            const resultHTML = `
+                <div class="result-item">
+                    <div class="result-label">Time Period (T)</div>
+                    <div class="result-value">${T.toFixed(2)} years</div>
+                </div>
+                <div class="result-verification">
+                    <div class="verification-title">✓ Verification</div>
+                    Rs. ${P.toFixed(2)} × (1 + ${R.toFixed(2)}/100)^${T.toFixed(2)} = Rs. ${verification.toFixed(2)}
+                </div>
+            `;
+
+            const formula = `
+                <strong>📚 Formula Used:</strong>
+                <div class="formula">T = log(A/P) ÷ log(1 + R/100)</div>
+            `;
+
+            showResult(resultHTML, formula);
+        }
+
+        function resetAll() {
+            document.getElementById('errorMessage').classList.remove('show');
+            document.getElementById('resultContainer').classList.remove('show');
+            document.getElementById('infoBox').classList.add('hidden');
+
+            // Clear all inputs
+            document.querySelectorAll('input[type="number"]').forEach(input => input.value = '');
+        }
+    </script>
+</body>
+</html>
